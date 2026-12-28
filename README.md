@@ -4,6 +4,45 @@
 
 Ultra-lightweight, cookieless WordPress analytics – GDPR-ready out of the box with no additional settings required, built for speed, accuracy, and full data ownership.
 
+**[Download Latest Release (`quietpulse-analytics.zip`)](https://github.com/gabrielhimmelein/quietpulse-analytics/releases/latest/download/quietpulse-analytics.zip)** · [All Releases](https://github.com/gabrielhimmelein/quietpulse-analytics/releases) · [Changelog](CHANGELOG.md)
+
+## Download & Installation (Without WordPress.org)
+
+You can install QuietPulse Analytics directly from GitHub without waiting for or using WordPress.org.
+
+### Option 1: WordPress Admin Upload (Recommended)
+
+1. Download the latest installable ZIP: [`quietpulse-analytics.zip`](https://github.com/gabrielhimmelein/quietpulse-analytics/releases/latest/download/quietpulse-analytics.zip) *(or browse [all releases](https://github.com/gabrielhimmelein/quietpulse-analytics/releases))*.
+2. In your WordPress admin, go to **Plugins -> Add New -> Upload Plugin**.
+3. Select `quietpulse-analytics.zip`, click **Install Now**, and then **Activate Plugin**.
+4. Open **QuietPulse -> Overview**.
+
+### Option 2: WP-CLI
+
+```bash
+wp plugin install https://github.com/gabrielhimmelein/quietpulse-analytics/releases/latest/download/quietpulse-analytics.zip --activate
+```
+
+### Option 3: Build ZIP from Source
+
+```bash
+git clone https://github.com/gabrielhimmelein/quietpulse-analytics.git
+cd quietpulse-analytics
+./scripts/build-wporg-zip.sh
+```
+
+The ready-to-upload plugin archive is generated at `dist/quietpulse-analytics.zip`.
+
+### Updating
+
+Download the newest [`quietpulse-analytics.zip`](https://github.com/gabrielhimmelein/quietpulse-analytics/releases/latest/download/quietpulse-analytics.zip) and upload it again via **Plugins -> Add New -> Upload Plugin** (choose **Replace current with uploaded**), or run:
+
+```bash
+wp plugin install https://github.com/gabrielhimmelein/quietpulse-analytics/releases/latest/download/quietpulse-analytics.zip --force
+```
+
+All existing settings and analytics data are preserved.
+
 ## Highlights
 
 - **GDPR-Ready Out of the Box (No Extra Settings):** Zero cookies, zero localStorage IDs, zero third-party data transfer, and IP anonymization + daily rotating HMAC-SHA256 visitor hashing active immediately on activation.
