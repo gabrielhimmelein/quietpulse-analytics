@@ -1,0 +1,495 @@
+# Copyright (C) 2026 QuietPulse Analytics
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: QuietPulse Analytics 1.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/gabrielhimmelein/quietpulse-analytics/issues\n"
+"POT-Creation-Date: 2026-12-28 03:20+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: quietpulse-analytics\n"
+
+#: includes/class-admin-bar.php:61
+msgid "real today"
+msgstr ""
+
+#: includes/class-admin-bar.php:72
+msgid "QuietPulse – %1$d real visitors today (%2$d all)"
+msgstr ""
+
+#: includes/class-admin-bar.php:82
+msgid "Online now (5m)"
+msgstr ""
+
+#: includes/class-admin-bar.php:87 includes/class-analytics.php:78
+msgid "Today"
+msgstr ""
+
+#: includes/class-admin-bar.php:92
+msgid "Yesterday"
+msgstr ""
+
+#: includes/class-admin-bar.php:97 includes/class-analytics.php:85
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/class-admin-bar.php:102 includes/class-analytics.php:108
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/class-admin-bar.php:107
+msgid "Top source (30d)"
+msgstr ""
+
+#: includes/class-admin-bar.php:112
+msgid "Open Latest Real Visitors →"
+msgstr ""
+
+#: includes/class-admin.php:46
+msgid "Dashboard"
+msgstr ""
+
+#: includes/class-admin.php:47 includes/class-admin.php:74 includes/class-admin.php:74 includes/class-admin.php:628
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin.php:60
+msgid "QuietPulse Analytics"
+msgstr ""
+
+#: includes/class-admin.php:61
+msgid "QuietPulse"
+msgstr ""
+
+#: includes/class-admin.php:69 includes/class-admin.php:69 includes/class-admin.php:623
+msgid "Overview"
+msgstr ""
+
+#: includes/class-admin.php:70 includes/class-admin.php:70 includes/class-admin.php:624
+msgid "Latest Visitors"
+msgstr ""
+
+#: includes/class-admin.php:71 includes/class-admin.php:71 includes/class-admin.php:625
+msgid "Sources"
+msgstr ""
+
+#: includes/class-admin.php:72 includes/class-admin.php:72 includes/class-admin.php:626
+msgid "Pages"
+msgstr ""
+
+#: includes/class-admin.php:73 includes/class-admin.php:1938
+msgid "Events & Conversions"
+msgstr ""
+
+#: includes/class-admin.php:73 includes/class-admin.php:627
+msgid "Events"
+msgstr ""
+
+#: includes/class-admin.php:75 includes/class-admin.php:75 includes/class-admin.php:629
+msgid "Import & Tools"
+msgstr ""
+
+#: includes/class-admin.php:109
+msgid "QuietPulse Analytics – Real vs. All"
+msgstr ""
+
+#: includes/class-admin.php:165 includes/class-admin.php:170
+msgid "Real / All Views"
+msgstr ""
+
+#: includes/class-admin.php:216
+msgid "Unauthorized."
+msgstr ""
+
+#: includes/class-admin.php:300
+msgid "Settings saved and visitor history recalculated: %1$d Real Visitors out of %2$d total (%3$.1f%%)."
+msgstr ""
+
+#: includes/class-admin.php:307
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-admin.php:325
+msgid "Historical visitors re-categorized."
+msgstr ""
+
+#: includes/class-admin.php:334
+msgid "Category deleted and visitors re-categorized."
+msgstr ""
+
+#: includes/class-admin.php:334
+msgid "Could not delete core category."
+msgstr ""
+
+#: includes/class-admin.php:344
+msgid "Re-categorized %1$d visitors across %2$d categories (reconciled %3$d view rows)."
+msgstr ""
+
+#: includes/class-admin.php:365
+msgid "Copied GeoLite2-City.mmdb from WP Statistics."
+msgstr ""
+
+#: includes/class-admin.php:365
+msgid "Source GeoLite2-City.mmdb not found."
+msgstr ""
+
+#: includes/class-admin.php:395
+msgid "Pruned records before %1$s (%2$d visitors, %3$d views, %4$d events)."
+msgstr ""
+
+#: includes/class-admin.php:479
+msgid "Visitor Journey"
+msgstr ""
+
+#: includes/class-admin.php:498
+msgid "No individual pageview rows recorded for this visitor."
+msgstr ""
+
+#: includes/class-admin.php:532
+msgid "Tracked Actions"
+msgstr ""
+
+#: includes/class-admin.php:659
+msgid "Cookieless, privacy-first analytics – Real visitors separated from single-hit noise."
+msgstr ""
+
+#: includes/class-admin.php:1085
+msgid "Tracked Events"
+msgstr ""
+
+#: includes/class-admin.php:1087
+msgid "Outbound, downloads & forms"
+msgstr ""
+
+#: includes/class-admin.php:1094
+msgid "Traffic Trend – %s"
+msgstr ""
+
+#: includes/class-admin.php:1102
+msgid "%d online now"
+msgstr ""
+
+#: includes/class-admin.php:1109
+msgid "Real rule: %s · Edit →"
+msgstr ""
+
+#: includes/class-admin.php:1725
+msgid "Link Tag & UTM Builder"
+msgstr ""
+
+#: includes/class-admin.php:1726
+msgid "Create tagged links – QuietPulse automatically categorizes incoming clicks."
+msgstr ""
+
+#: includes/class-admin.php:1729
+msgid "Target URL"
+msgstr ""
+
+#: includes/class-admin.php:1737
+msgid "Tag Parameter"
+msgstr ""
+
+#: includes/class-admin.php:1744
+msgid "Tag Value"
+msgstr ""
+
+#: includes/class-admin.php:1747
+msgid "Medium (optional)"
+msgstr ""
+
+#: includes/class-admin.php:1750
+msgid "Campaign (optional)"
+msgstr ""
+
+#: includes/class-admin.php:1756
+msgid "Quick tags:"
+msgstr ""
+
+#: includes/class-admin.php:1765
+msgid "Enter a tag value to preview category match."
+msgstr ""
+
+#: includes/class-admin.php:1766
+msgid "Copy Link"
+msgstr ""
+
+#: includes/class-admin.php:1773
+msgid "Detected Link Tags"
+msgstr ""
+
+#: includes/class-admin.php:1775
+msgid "No link tags (utm_source, ref, source) recorded yet."
+msgstr ""
+
+#: includes/class-admin.php:1778
+msgid "Link Tag"
+msgstr ""
+
+#: includes/class-admin.php:1778 includes/class-admin.php:1801
+msgid "Assigned Category"
+msgstr ""
+
+#: includes/class-admin.php:1778 includes/class-admin.php:1801
+msgid "Real"
+msgstr ""
+
+#: includes/class-admin.php:1778 includes/class-admin.php:1801
+msgid "All"
+msgstr ""
+
+#: includes/class-admin.php:1796
+msgid "Raw Referrer Domains & Apps"
+msgstr ""
+
+#: includes/class-admin.php:1798
+msgid "No external referrers recorded yet."
+msgstr ""
+
+#: includes/class-admin.php:1801
+msgid "Referrer"
+msgstr ""
+
+#: includes/class-admin.php:1878
+msgid "Broken-link insight: external referrers listed beneath 404 URLs show which sites link to missing pages."
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Path"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Type"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Real Views"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "All Views"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Real Visitors"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Avg Dwell"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Avg Scroll"
+msgstr ""
+
+#: includes/class-admin.php:1883
+msgid "Top Source"
+msgstr ""
+
+#: includes/class-admin.php:1897
+msgid "From:"
+msgstr ""
+
+#: includes/class-admin.php:1899
+msgid "Direct / no external referrer"
+msgstr ""
+
+#: includes/class-admin.php:1941
+msgid "Outbound Link Clicks"
+msgstr ""
+
+#: includes/class-admin.php:1941
+msgid "GitHub, LinkedIn, external URLs"
+msgstr ""
+
+#: includes/class-admin.php:1942
+msgid "File Downloads"
+msgstr ""
+
+#: includes/class-admin.php:1942
+msgid "PDF, ZIP, Office documents"
+msgstr ""
+
+#: includes/class-admin.php:1943
+msgid "Form Submissions"
+msgstr ""
+
+#: includes/class-admin.php:1943
+msgid "CF7, WPForms, Fluent, Gravity, Ninja, Divi & standard forms"
+msgstr ""
+
+#: includes/class-admin.php:1947
+msgid "Recent Events"
+msgstr ""
+
+#: includes/class-admin.php:1949
+msgid "No events captured yet. Outbound clicks, downloads, and form submissions will appear here automatically once live visitors interact with the site."
+msgstr ""
+
+#: includes/class-admin.php:2176
+msgid "Track form submissions (CF7, WPForms, Fluent, Gravity, Ninja, Divi & standard forms)"
+msgstr ""
+
+#: includes/class-admin.php:2217
+msgid "Send weekly email digest on Mondays"
+msgstr ""
+
+#: includes/class-admin.php:2218
+msgid "Digest Email"
+msgstr ""
+
+#: includes/class-admin.php:2221
+msgid "Send Test Digest Email"
+msgstr ""
+
+#: includes/class-admin.php:2229
+msgid "Save Settings"
+msgstr ""
+
+#: includes/class-admin.php:2280
+msgid "Local GeoIP Database (Pure-PHP MMDB)"
+msgstr ""
+
+#: includes/class-admin.php:2283
+msgid "Ready"
+msgstr ""
+
+#: includes/class-admin.php:2287
+msgid "updated %s UTC"
+msgstr ""
+
+#: includes/class-admin.php:2290
+msgid "Missing"
+msgstr ""
+
+#: includes/class-admin.php:2290
+msgid "Country/city detection is inactive until an MMDB database is downloaded."
+msgstr ""
+
+#: includes/class-admin.php:2300
+msgid "Database Provider"
+msgstr ""
+
+#: includes/class-admin.php:2302
+msgid "DB-IP City Lite (Free, CC BY 4.0, no account required)"
+msgstr ""
+
+#: includes/class-admin.php:2303
+msgid "MaxMind GeoLite2-City (Free account / License Key)"
+msgstr ""
+
+#: includes/class-admin.php:2306
+msgid "MaxMind License Key"
+msgstr ""
+
+#: includes/class-admin.php:2307
+msgid "Paste your MaxMind license key"
+msgstr ""
+
+#: includes/class-admin.php:2310
+msgid "Save & Download / Update GeoIP"
+msgstr ""
+
+#: includes/class-admin.php:2317
+msgid "Copy from WP Statistics"
+msgstr ""
+
+#: includes/class-admin.php:2320
+msgid "IP Geolocation by DB-IP (CC BY 4.0) or GeoLite2 by MaxMind – processed 100% locally on your server."
+msgstr ""
+
+#: includes/class-analytics.php:92
+msgid "Last 90 days"
+msgstr ""
+
+#: includes/class-analytics.php:99
+msgid "All time"
+msgstr ""
+
+#: includes/class-classifier.php:421
+msgid "Category name is required."
+msgstr ""
+
+#: includes/class-classifier.php:452
+msgid "Category updated."
+msgstr ""
+
+#: includes/class-classifier.php:483
+msgid "Category created."
+msgstr ""
+
+#: includes/class-classifier.php:483
+msgid "Could not create category."
+msgstr ""
+
+#: includes/class-cron.php:105
+msgid "No valid recipient email address configured."
+msgstr ""
+
+#: includes/class-cron.php:118
+msgid "%1$s[%2$s] QuietPulse Weekly Summary (%3$d Real Visitors)"
+msgstr ""
+
+#: includes/class-cron.php:125
+msgid "QuietPulse Analytics – Last 7 Days on %1$s\n\nReal Visitors: %2$d (All: %3$d)\nReal Views: %4$d (All: %5$d)\nReal Rate: %6$.1f%%\nAvg. Real Dwell: %7$s\nEvents / Conversions: %8$d\nTop Source: %9$s\nTop Page: %10$s\n\nOpen Dashboard: %11$s\n"
+msgstr ""
+
+#: includes/class-cron.php:144
+msgid "Test digest sent to %s."
+msgstr ""
+
+#: includes/class-cron.php:145
+msgid "wp_mail() failed to send the email. Check your WordPress mail configuration."
+msgstr ""
+
+#: includes/class-geoip.php:135
+msgid "Please enter your MaxMind License Key before downloading GeoLite2-City."
+msgstr ""
+
+#: includes/class-geoip.php:155
+msgid "MaxMind download failed (HTTP %d). Please verify your License Key."
+msgstr ""
+
+#: includes/class-geoip.php:161
+msgid "Failed to decompress MaxMind tar.gz archive."
+msgstr ""
+
+#: includes/class-geoip.php:165
+msgid "Could not locate a valid .mmdb file inside the MaxMind archive."
+msgstr ""
+
+#: includes/class-geoip.php:175
+msgid "Empty response body"
+msgstr ""
+
+#: includes/class-geoip.php:192
+msgid "DB-IP download failed (HTTP %d)."
+msgstr ""
+
+#: includes/class-geoip.php:198
+msgid "Failed to decompress a valid DB-IP MMDB database."
+msgstr ""
+
+#: includes/class-geoip.php:241
+msgid "Failed to write database file."
+msgstr ""
+
+#: includes/class-geoip.php:245
+msgid "Failed to finalize database file."
+msgstr ""
+
+#: includes/class-geoip.php:250
+msgid "%1$s updated (%2$s)."
+msgstr ""
+
+#: includes/class-importer.php:86
+msgid "No WP Statistics tables found in this database."
+msgstr ""
+
+#: includes/class-admin.php:2159
+msgid "Enable local GeoIP City/Country lookup"
+msgstr ""
+
+#: includes/class-admin.php:2169
+msgid "Privacy note: QuietPulse is designed to be GDPR-ready by default, but does not provide legal advice – site owners remain solely responsible for their privacy policy and legal compliance."
+msgstr ""
