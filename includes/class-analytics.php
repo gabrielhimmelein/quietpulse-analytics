@@ -982,29 +982,33 @@ class Analytics {
 			ARRAY_A
 		);
 
-		// Lookup top source category per path.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$top_src_rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT vw.path, COALESCE(c.name, v.source_label) AS cat_name, COALESCE(c.color, '#64748b') AS cat_color, COUNT(*) AS cnt
-				 FROM {$t_views} vw
-				 INNER JOIN {$t_vis} v ON v.id = vw.visitor_id
-				 LEFT JOIN {$t_cats} c ON c.id = v.source_category_id
-				 WHERE vw.visit_date BETWEEN %s AND %s
-				 GROUP BY vw.path, cat_name, cat_color
-				 ORDER BY vw.path ASC, cnt DESC",
-				$win['start'],
-				$win['end']
-			),
-			ARRAY_A
-		);
-		$top_src_map  = array();
-		foreach ( (array) $top_src_rows as $tr ) {
-			if ( ! isset( $top_src_map[ $tr['path'] ] ) ) {
-				$top_src_map[ $tr['path'] ] = array(
-					'name'  => (string) $tr['cat_name'],
-					'color' => (string) $tr['cat_color'],
-				);
+		// Lookup top source category only for the displayed top paths.
+		$paths       = array_values( array_unique( array_filter( array_column( (array) $rows, 'path' ) ) ) );
+		$top_src_map = array();
+		if ( ! empty( $paths ) ) {
+			$path_placeholders = implode( ',', array_fill( 0, count( $paths ), '%s' ) );
+			$src_params        = array_merge( array( $win['start'], $win['end'] ), $paths );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$top_src_rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT vw.path, COALESCE(c.name, v.source_label) AS cat_name, COALESCE(c.color, '#64748b') AS cat_color, COUNT(*) AS cnt
+					 FROM {$t_views} vw
+					 INNER JOIN {$t_vis} v ON v.id = vw.visitor_id
+					 LEFT JOIN {$t_cats} c ON c.id = v.source_category_id
+					 WHERE vw.visit_date BETWEEN %s AND %s AND vw.path IN ({$path_placeholders})
+					 GROUP BY vw.path, cat_name, cat_color
+					 ORDER BY vw.path ASC, cnt DESC",
+					...$src_params
+				),
+				ARRAY_A
+			);
+			foreach ( (array) $top_src_rows as $tr ) {
+				if ( ! isset( $top_src_map[ $tr['path'] ] ) ) {
+					$top_src_map[ $tr['path'] ] = array(
+						'name'  => (string) $tr['cat_name'],
+						'color' => (string) $tr['cat_color'],
+					);
+				}
 			}
 		}
 

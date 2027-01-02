@@ -88,10 +88,10 @@ class Admin {
 		wp_enqueue_script( 'quietpulse-admin', QUIETPULSE_PLUGIN_URL . 'assets/js/admin.js', array(), $js_ver, true );
 		wp_localize_script(
 			'quietpulse-admin',
-			'qpAdmin',
+			'quietpulseAdmin',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'qp_admin_ajax' ),
+				'nonce'   => wp_create_nonce( 'quietpulse_admin_ajax' ),
 			)
 		);
 	}
@@ -162,42 +162,68 @@ class Admin {
 		$new = array();
 		foreach ( $cols as $k => $v ) {
 			if ( 'date' === $k ) {
-				$new['qp_views'] = __( 'Real / All Views', 'quietpulse-analytics' );
+				$new['quietpulse_views'] = __( 'Real / All Views', 'quietpulse-analytics' );
 			}
 			$new[ $k ] = $v;
 		}
-		if ( ! isset( $new['qp_views'] ) ) {
-			$new['qp_views'] = __( 'Real / All Views', 'quietpulse-analytics' );
+		if ( ! isset( $new['quietpulse_views'] ) ) {
+			$new['quietpulse_views'] = __( 'Real / All Views', 'quietpulse-analytics' );
 		}
 		return $new;
 	}
 
 	/**
-	 * Render Real / All views cell for a post.
+	 * Render Real / All views cell for a post, batch-loading only the current list screen's IDs.
 	 */
 	public static function render_views_column( string $column, int $post_id ): void {
-		if ( 'qp_views' !== $column ) {
+		if ( 'quietpulse_views' !== $column ) {
 			return;
 		}
-		static $cache = null;
-		if ( null === $cache ) {
-			global $wpdb;
-			require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-schema.php';
-			$t_vw  = Schema::table( 'views' );
-			$t_vis = Schema::table( 'visitors' );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$rows  = $wpdb->get_results(
-				"SELECT vw.object_id, COUNT(*) AS all_v, SUM(CASE WHEN v.is_real = 1 THEN 1 ELSE 0 END) AS real_v
-				 FROM {$t_vw} vw INNER JOIN {$t_vis} v ON v.id = vw.visitor_id
-				 WHERE vw.object_id > 0 GROUP BY vw.object_id",
-				ARRAY_A
+		static $cache = array();
+		if ( ! array_key_exists( $post_id, $cache ) ) {
+			$ids = array( $post_id );
+			global $wp_query;
+			if ( isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
+				$screen_ids = array_map( 'intval', wp_list_pluck( $wp_query->posts, 'ID' ) );
+				$ids        = array_merge( $ids, $screen_ids );
+			}
+			$ids = array_values(
+				array_unique(
+					array_filter(
+						$ids,
+						static fn( int $id ): bool => $id > 0 && ! array_key_exists( $id, $cache )
+					)
+				)
 			);
-			$cache = array();
-			foreach ( (array) $rows as $r ) {
-				$cache[ (int) $r['object_id'] ] = array(
-					'real' => (int) $r['real_v'],
-					'all'  => (int) $r['all_v'],
+			foreach ( $ids as $id ) {
+				$cache[ $id ] = array(
+					'real' => 0,
+					'all'  => 0,
 				);
+			}
+			if ( ! empty( $ids ) ) {
+				global $wpdb;
+				require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-schema.php';
+				$t_vw         = Schema::table( 'views' );
+				$t_vis        = Schema::table( 'visitors' );
+				$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT vw.object_id, COUNT(*) AS all_v, SUM(CASE WHEN v.is_real = 1 THEN 1 ELSE 0 END) AS real_v
+						 FROM {$t_vw} vw INNER JOIN {$t_vis} v ON v.id = vw.visitor_id
+						 WHERE vw.object_id IN ({$placeholders})
+						 GROUP BY vw.object_id",
+						...$ids
+					),
+					ARRAY_A
+				);
+				foreach ( (array) $rows as $r ) {
+					$cache[ (int) $r['object_id'] ] = array(
+						'real' => (int) $r['real_v'],
+						'all'  => (int) $r['all_v'],
+					);
+				}
 			}
 		}
 		$d = $cache[ $post_id ] ?? array( 'real' => 0, 'all' => 0 );
@@ -208,7 +234,7 @@ class Admin {
 	 * Handle POST actions (settings save, category CRUD, import, recategorize, GeoIP, export).
 	 */
 	public static function handle_actions(): void {
-		if ( ! isset( $_POST['qp_action'] ) && ! isset( $_GET['qp_export'] ) ) {
+		if ( ! isset( $_POST['quietpulse_action'] ) && ! isset( $_GET['quietpulse_export'] ) ) {
 			return;
 		}
 		$manage_cap = (string) Settings::get( 'manage_capability', 'manage_options' );
@@ -217,14 +243,14 @@ class Admin {
 		}
 
 		// Handle CSV/JSON export download.
-		if ( isset( $_GET['qp_export'] ) ) {
-			check_admin_referer( 'qp_export_nonce' );
-			self::handle_export( sanitize_key( (string) wp_unslash( $_GET['qp_export'] ) ) );
+		if ( isset( $_GET['quietpulse_export'] ) ) {
+			check_admin_referer( 'quietpulse_export_nonce' );
+			self::handle_export( sanitize_key( (string) wp_unslash( $_GET['quietpulse_export'] ) ) );
 			return;
 		}
 
-		$action = sanitize_key( (string) wp_unslash( $_POST['qp_action'] ) );
-		check_admin_referer( 'qp_action_' . $action );
+		$action = sanitize_key( (string) wp_unslash( $_POST['quietpulse_action'] ) );
+		check_admin_referer( 'quietpulse_action_' . $action );
 
 		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-schema.php';
 		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-classifier.php';
@@ -368,13 +394,13 @@ class Admin {
 
 			case 'geoip_download':
 				require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-geoip.php';
-				$provider = isset( $_POST['qp_geoip_provider'] ) ? sanitize_key( (string) wp_unslash( $_POST['qp_geoip_provider'] ) ) : '';
-				$lic_key  = isset( $_POST['qp_maxmind_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['qp_maxmind_key'] ) ) ) : '';
+				$provider = isset( $_POST['quietpulse_geoip_provider'] ) ? sanitize_key( (string) wp_unslash( $_POST['quietpulse_geoip_provider'] ) ) : '';
+				$lic_key  = isset( $_POST['quietpulse_maxmind_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['quietpulse_maxmind_key'] ) ) ) : '';
 				$updates  = array();
 				if ( in_array( $provider, array( 'dbip', 'maxmind' ), true ) ) {
 					$updates['geoip_provider'] = $provider;
 				}
-				if ( isset( $_POST['qp_maxmind_key'] ) ) {
+				if ( isset( $_POST['quietpulse_maxmind_key'] ) ) {
 					$updates['maxmind_license_key'] = $lic_key;
 				}
 				if ( ! empty( $updates ) ) {
@@ -412,42 +438,93 @@ class Admin {
 	}
 
 	/**
-	 * Stream CSV or JSON export.
+	 * Stream CSV or JSON export in fixed-size chunks using keyset pagination.
 	 */
 	private static function handle_export( string $format ): void {
 		global $wpdb;
 		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-schema.php';
-		$t_vis  = Schema::table( 'visitors' );
-		$t_cats = Schema::table( 'categories' );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$rows = $wpdb->get_results(
-			"SELECT v.visit_date, v.visitor_hash, v.is_real, v.hits, v.total_dwell, v.max_scroll,
-				COALESCE(c.name, v.source_label) AS category, v.source_channel, v.link_tag_key, v.link_tag_val,
-				v.referrer_domain, v.country_code, v.city, v.device_type, v.browser, v.os, v.entry_path, v.exit_path, v.first_seen, v.last_seen
-			 FROM {$t_vis} v LEFT JOIN {$t_cats} c ON c.id = v.source_category_id
-			 ORDER BY v.last_seen DESC",
-			ARRAY_A
-		);
+		$t_vis      = Schema::table( 'visitors' );
+		$t_cats     = Schema::table( 'categories' );
+		$chunk_size = 1000;
+		$last_id    = 0;
+		$is_first   = true;
 
 		$filename = 'quietpulse-visitors-' . gmdate( 'Y-m-d' );
 		if ( 'json' === $format ) {
 			header( 'Content-Type: application/json; charset=utf-8' );
 			header( 'Content-Disposition: attachment; filename="' . $filename . '.json"' );
-			echo wp_json_encode( $rows, JSON_PRETTY_PRINT );
-			exit;
+			echo '[';
+		} else {
+			header( 'Content-Type: text/csv; charset=utf-8' );
+			header( 'Content-Disposition: attachment; filename="' . $filename . '.csv"' );
+			$out = fopen( 'php://output', 'w' );
 		}
 
-		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="' . $filename . '.csv"' );
-		$out = fopen( 'php://output', 'w' );
-		if ( ! empty( $rows ) ) {
-			fputcsv( $out, array_keys( $rows[0] ) );
+		while ( true ) {
+			if ( $last_id > 0 ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT v.id, v.visit_date, v.visitor_hash, v.is_real, v.hits, v.total_dwell, v.max_scroll,
+							COALESCE(c.name, v.source_label) AS category, v.source_channel, v.link_tag_key, v.link_tag_val,
+							v.referrer_domain, v.country_code, v.city, v.device_type, v.browser, v.os, v.entry_path, v.exit_path, v.first_seen, v.last_seen
+						 FROM {$t_vis} v LEFT JOIN {$t_cats} c ON c.id = v.source_category_id
+						 WHERE v.id < %d
+						 ORDER BY v.id DESC
+						 LIMIT %d",
+						$last_id,
+						$chunk_size
+					),
+					ARRAY_A
+				);
+			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT v.id, v.visit_date, v.visitor_hash, v.is_real, v.hits, v.total_dwell, v.max_scroll,
+							COALESCE(c.name, v.source_label) AS category, v.source_channel, v.link_tag_key, v.link_tag_val,
+							v.referrer_domain, v.country_code, v.city, v.device_type, v.browser, v.os, v.entry_path, v.exit_path, v.first_seen, v.last_seen
+						 FROM {$t_vis} v LEFT JOIN {$t_cats} c ON c.id = v.source_category_id
+						 ORDER BY v.id DESC
+						 LIMIT %d",
+						$chunk_size
+					),
+					ARRAY_A
+				);
+			}
+
+			if ( empty( $rows ) ) {
+				break;
+			}
+
 			foreach ( $rows as $r ) {
-				fputcsv( $out, $r );
+				$last_id = (int) $r['id'];
+				unset( $r['id'] );
+				if ( 'json' === $format ) {
+					if ( ! $is_first ) {
+						echo ',';
+					}
+					echo wp_json_encode( $r );
+					$is_first = false;
+				} else {
+					if ( $is_first ) {
+						fputcsv( $out, array_keys( $r ) );
+						$is_first = false;
+					}
+					fputcsv( $out, $r );
+				}
+			}
+
+			if ( count( $rows ) < $chunk_size ) {
+				break;
 			}
 		}
-		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		if ( 'json' === $format ) {
+			echo ']';
+		} else {
+			fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		}
 		exit;
 	}
 
@@ -455,7 +532,7 @@ class Admin {
 	 * AJAX handler to return rendered Visitor Journey timeline HTML.
 	 */
 	public static function ajax_journey(): void {
-		check_ajax_referer( 'qp_admin_ajax', 'nonce' );
+		check_ajax_referer( 'quietpulse_admin_ajax', 'nonce' );
 		$read_cap = (string) Settings::get( 'read_capability', 'manage_options' );
 		if ( ! current_user_can( $read_cap ) ) {
 			wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 );
@@ -508,7 +585,7 @@ class Admin {
 			<?php if ( empty( $views ) ) : ?>
 				<p class="qp-muted"><?php esc_html_e( 'No individual pageview rows recorded for this visitor.', 'quietpulse-analytics' ); ?></p>
 			<?php else : ?>
-				<?php $qp_view_count = count( $views ); ?>
+				<?php $quietpulse_view_count = count( $views ); ?>
 				<ol class="qp-timeline">
 					<?php foreach ( $views as $i => $vw ) : ?>
 						<li class="qp-timeline-item">
@@ -529,7 +606,7 @@ class Admin {
 								</div>
 							</div>
 						</li>
-						<?php if ( $i < $qp_view_count - 1 ) : ?>
+						<?php if ( $i < $quietpulse_view_count - 1 ) : ?>
 							<li class="qp-timeline-arrow" aria-hidden="true">
 								<svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 							</li>
@@ -641,8 +718,8 @@ class Admin {
 		);
 		$range_extra = array();
 		if ( $show_range ) {
-			if ( 'quietpulse-pages' === $active_slug && ! empty( $_GET['qp_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$range_extra['qp_type'] = sanitize_key( (string) wp_unslash( $_GET['qp_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( 'quietpulse-pages' === $active_slug && ! empty( $_GET['quietpulse_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$range_extra['quietpulse_type'] = sanitize_key( (string) wp_unslash( $_GET['quietpulse_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			} elseif ( 'quietpulse-sources' === $active_slug && ! empty( $_GET['view'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$range_extra['view'] = sanitize_key( (string) wp_unslash( $_GET['view'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			} elseif ( 'quietpulse-visitors' === $active_slug ) {
@@ -1503,8 +1580,8 @@ class Admin {
 				<a class="qp-subtab <?php echo 'details' === $view ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'view', 'details', $sub_base ) ); ?>">Link Tags &amp; Referrers <span><?php echo count( $rep['link_tags'] ) + count( $rep['raw_referrers'] ); ?></span></a>
 			</div>
 			<form method="post">
-				<?php wp_nonce_field( 'qp_action_recategorize_all' ); ?>
-				<input type="hidden" name="qp_action" value="recategorize_all">
+				<?php wp_nonce_field( 'quietpulse_action_recategorize_all' ); ?>
+				<input type="hidden" name="quietpulse_action" value="recategorize_all">
 				<button type="submit" class="qp-btn qp-btn-ghost">Re-categorize All Visitors</button>
 			</form>
 		</div>
@@ -1634,8 +1711,8 @@ class Admin {
 												data-refs="<?php echo esc_attr( $refs ); ?>">Edit</button>
 											<?php if ( ! in_array( $c['slug'], array( 'direct', 'referral' ), true ) ) : ?>
 												<form method="post" style="display:inline" onsubmit="return confirm('Delete this category?');">
-													<?php wp_nonce_field( 'qp_action_delete_category' ); ?>
-													<input type="hidden" name="qp_action" value="delete_category">
+													<?php wp_nonce_field( 'quietpulse_action_delete_category' ); ?>
+													<input type="hidden" name="quietpulse_action" value="delete_category">
 													<input type="hidden" name="cat_id" value="<?php echo (int) $c['id']; ?>">
 													<button type="submit" class="qp-btn-link qp-danger">Delete</button>
 												</form>
@@ -1652,8 +1729,8 @@ class Admin {
 				<section class="qp-card">
 					<div class="qp-card-head"><h2 id="qp-cat-form-title">Create Category Rule</h2></div>
 					<form method="post" class="qp-form" id="qp-cat-form">
-						<?php wp_nonce_field( 'qp_action_save_category' ); ?>
-						<input type="hidden" name="qp_action" value="save_category">
+						<?php wp_nonce_field( 'quietpulse_action_save_category' ); ?>
+						<input type="hidden" name="quietpulse_action" value="save_category">
 						<input type="hidden" name="cat_id" id="qp-cat-id" value="0">
 
 						<label>Name<input type="text" name="cat_name" id="qp-cat-name" required placeholder="e.g. Recruiter Mail"></label>
@@ -1869,7 +1946,7 @@ class Admin {
 	public static function render_pages(): void {
 		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-analytics.php';
 		$req     = self::read_date_window( 'all' );
-		$ptype   = isset( $_GET['qp_type'] ) ? sanitize_key( (string) wp_unslash( $_GET['qp_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$ptype   = isset( $_GET['quietpulse_type'] ) ? sanitize_key( (string) wp_unslash( $_GET['quietpulse_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$rep     = Analytics::get_pages_report( $req['range'], $ptype, $req['from'], $req['to'] );
 		$win_arg = self::window_query_args( $rep['window'] );
 
@@ -1880,7 +1957,7 @@ class Admin {
 				<div class="qp-pills">
 					<a class="qp-pill <?php echo '' === $ptype ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( array_merge( array( 'page' => 'quietpulse-pages' ), $win_arg ), admin_url( 'admin.php' ) ) ); ?>">All Types</a>
 					<?php foreach ( $rep['types'] as $tp ) : ?>
-						<a class="qp-pill <?php echo $ptype === $tp ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( array_merge( array( 'page' => 'quietpulse-pages', 'qp_type' => (string) $tp ), $win_arg ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( self::format_object_type( (string) $tp, true ) ); ?></a>
+						<a class="qp-pill <?php echo $ptype === $tp ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( array_merge( array( 'page' => 'quietpulse-pages', 'quietpulse_type' => (string) $tp ), $win_arg ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( self::format_object_type( (string) $tp, true ) ); ?></a>
 					<?php endforeach; ?>
 				</div>
 			</div>
@@ -1998,8 +2075,8 @@ class Admin {
 		self::render_shell_start( 'quietpulse-settings', 'Settings' );
 		?>
 		<form method="post" class="qp-settings-form">
-			<?php wp_nonce_field( 'qp_action_save_settings' ); ?>
-			<input type="hidden" name="qp_action" value="save_settings">
+			<?php wp_nonce_field( 'quietpulse_action_save_settings' ); ?>
+			<input type="hidden" name="quietpulse_action" value="save_settings">
 
 			<section class="qp-card qp-rule-builder" id="real-visitor-rule" data-qp-rule-builder>
 				<div class="qp-rule-summary-bar">
@@ -2242,8 +2319,8 @@ class Admin {
 			</div>
 		</form>
 		<form id="qp-test-digest-form" method="post" hidden>
-			<?php wp_nonce_field( 'qp_action_send_test_digest' ); ?>
-			<input type="hidden" name="qp_action" value="send_test_digest">
+			<?php wp_nonce_field( 'quietpulse_action_send_test_digest' ); ?>
+			<input type="hidden" name="quietpulse_action" value="send_test_digest">
 		</form>
 		<?php
 		self::render_shell_end();
@@ -2275,8 +2352,8 @@ class Admin {
 				<?php else : ?>
 					<p>Detected <strong><?php echo (int) $det['visitors']; ?></strong> visitors, <strong><?php echo (int) $det['views']; ?></strong> view relationships, <strong><?php echo (int) $det['pages']; ?></strong> pages, and <strong><?php echo (int) $det['summaries']; ?></strong> daily summary rows. Import is read-only on source tables and idempotent.</p>
 					<form method="post">
-						<?php wp_nonce_field( 'qp_action_import_wpstat' ); ?>
-						<input type="hidden" name="qp_action" value="import_wpstat">
+						<?php wp_nonce_field( 'quietpulse_action_import_wpstat' ); ?>
+						<input type="hidden" name="quietpulse_action" value="import_wpstat">
 						<button type="submit" class="qp-btn qp-btn-primary">Run WP Statistics Import</button>
 					</form>
 				<?php endif; ?>
@@ -2307,16 +2384,16 @@ class Admin {
 				$mm_key       = (string) Settings::get( 'maxmind_license_key', '' );
 				?>
 				<form method="post" class="qp-form qp-geoip-form" data-qp-geoip-form>
-					<?php wp_nonce_field( 'qp_action_geoip_download' ); ?>
-					<input type="hidden" name="qp_action" value="geoip_download">
+					<?php wp_nonce_field( 'quietpulse_action_geoip_download' ); ?>
+					<input type="hidden" name="quietpulse_action" value="geoip_download">
 					<label><?php esc_html_e( 'Database Provider', 'quietpulse-analytics' ); ?>
-						<select name="qp_geoip_provider" id="qp-geoip-provider">
+						<select name="quietpulse_geoip_provider" id="qp-geoip-provider">
 							<option value="dbip" <?php selected( $geo_provider, 'dbip' ); ?>><?php esc_html_e( 'DB-IP City Lite (Free, CC BY 4.0, no account required)', 'quietpulse-analytics' ); ?></option>
 							<option value="maxmind" <?php selected( $geo_provider, 'maxmind' ); ?>><?php esc_html_e( 'MaxMind GeoLite2-City (Free account / License Key)', 'quietpulse-analytics' ); ?></option>
 						</select>
 					</label>
 					<label id="qp-maxmind-key-row" <?php echo 'maxmind' !== $geo_provider ? 'hidden' : ''; ?>><?php esc_html_e( 'MaxMind License Key', 'quietpulse-analytics' ); ?>
-						<input type="password" name="qp_maxmind_key" value="<?php echo esc_attr( $mm_key ); ?>" placeholder="<?php esc_attr_e( 'Paste your MaxMind license key', 'quietpulse-analytics' ); ?>" autocomplete="off">
+						<input type="password" name="quietpulse_maxmind_key" value="<?php echo esc_attr( $mm_key ); ?>" placeholder="<?php esc_attr_e( 'Paste your MaxMind license key', 'quietpulse-analytics' ); ?>" autocomplete="off">
 					</label>
 					<div class="qp-form-actions">
 						<button type="submit" class="qp-btn qp-btn-primary"><?php esc_html_e( 'Save & Download / Update GeoIP', 'quietpulse-analytics' ); ?></button>
@@ -2324,8 +2401,8 @@ class Admin {
 				</form>
 				<?php if ( $geo['wp_stat_source_exists'] ) : ?>
 					<form method="post" style="margin-top:8px;">
-						<?php wp_nonce_field( 'qp_action_geoip_copy' ); ?>
-						<input type="hidden" name="qp_action" value="geoip_copy">
+						<?php wp_nonce_field( 'quietpulse_action_geoip_copy' ); ?>
+						<input type="hidden" name="quietpulse_action" value="geoip_copy">
 						<button type="submit" class="qp-btn qp-btn-ghost"><?php esc_html_e( 'Copy from WP Statistics', 'quietpulse-analytics' ); ?></button>
 					</form>
 				<?php endif; ?>
@@ -2335,11 +2412,11 @@ class Admin {
 			<section class="qp-card">
 				<h2>Export &amp; Maintenance</h2>
 				<div class="qp-form-actions">
-					<a class="qp-btn qp-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?qp_export=csv' ), 'qp_export_nonce' ) ); ?>">Export Visitors CSV</a>
-					<a class="qp-btn qp-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?qp_export=json' ), 'qp_export_nonce' ) ); ?>">Export Visitors JSON</a>
+					<a class="qp-btn qp-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?quietpulse_export=csv' ), 'quietpulse_export_nonce' ) ); ?>">Export Visitors CSV</a>
+					<a class="qp-btn qp-btn-ghost" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?quietpulse_export=json' ), 'quietpulse_export_nonce' ) ); ?>">Export Visitors JSON</a>
 					<form method="post">
-						<?php wp_nonce_field( 'qp_action_prune_old' ); ?>
-						<input type="hidden" name="qp_action" value="prune_old">
+						<?php wp_nonce_field( 'quietpulse_action_prune_old' ); ?>
+						<input type="hidden" name="quietpulse_action" value="prune_old">
 						<button type="submit" class="qp-btn qp-btn-ghost">Prune Old Granular Data</button>
 					</form>
 				</div>

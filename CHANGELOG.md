@@ -4,6 +4,18 @@ All notable changes to QuietPulse Analytics are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] – 2027-01-02
+
+### Changed
+- Enqueued WordPress Admin Bar CSS via `wp_register_style()`, `wp_enqueue_style()`, and `wp_add_inline_style()` on `wp_enqueue_scripts` and `admin_enqueue_scripts` instead of outputting a raw `<style>` tag.
+- Standardized all plugin prefixes (`>= 4` characters) across JS globals (`quietpulseAdmin`, `quietpulseCfg` with synced minified tracker), nonces, admin bar node IDs and CSS classes, post list column keys (`quietpulse_views`), admin form/query parameters, REST API namespace (`quietpulse/v1`), WP-CLI command (`wp quietpulse`), and database tables (`quietpulse_*` via automatic lossless `RENAME TABLE` migration on upgrade).
+- Rebuilt `assets/js/pulse.min.js` from `assets/js/pulse.js` via `terser`.
+
+### Fixed
+- Eliminated full-table aggregation in the post list `Real / All Views` column by batch-querying only the post IDs displayed on the current admin screen, backed by a new `object_id` index on `quietpulse_views`.
+- Hardened CSV/JSON visitor exports with chunked keyset-paginated streaming (`1,000` rows per batch) and scoped top-source lookups in the Pages report to the displayed paths.
+- Updated DB-IP (`tos.php`, `privacy.php`) and MaxMind (`geolite/eula`) Terms/Privacy links in `readme.txt` to verified active HTTP 200 URLs.
+
 ## [1.1.0] – 2026-12-28
 
 ### Added

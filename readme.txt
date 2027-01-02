@@ -4,7 +4,7 @@ Tags: analytics, privacy, cookieless, statistics, gdpr
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ QuietPulse Analytics is a minimal, fast, privacy-preserving analytics plugin tha
 * **Built-In Pure-PHP GeoIP Reader:** Reads local **DB-IP City Lite (CC BY 4.0, free, no account required)** and **MaxMind GeoLite2-City** `.mmdb` files without requiring Composer or external PHP extensions.
 * **Events & Conversions:** Tracks outbound link clicks, file downloads (PDF, ZIP, DOCX, etc.), and submissions from Contact Form 7, WPForms, Fluent Forms, Gravity Forms, Ninja Forms, Divi Contact Form, and standard email/contact forms.
 * **WP Statistics Importer:** One-click idempotent migration of historical visitors, pageviews, daily totals, settings, and GeoLite2 database from WP Statistics.
-* **WP-CLI Support:** `wp qp status`, `wp qp import-wp-statistics`, `wp qp recategorize`, `wp qp prune`, `wp qp benchmark`.
+* **WP-CLI Support:** `wp quietpulse status`, `wp quietpulse import-wp-statistics`, `wp quietpulse recategorize`, `wp quietpulse prune`, `wp quietpulse benchmark`.
 
 == Installation ==
 
@@ -48,7 +48,7 @@ Public frontend requests only load 2–3 tiny PHP files. Tracking requests use a
 By default, a visitor counts as "Real" when they spend at least 10 seconds actively reading a page (or take an intentional action such as an outbound click, download, or form submit), filtering out 0s single- and multi-hit bots. All thresholds and AND/OR presets are customizable under Settings.
 
 = Can I import my existing WP Statistics history? =
-Yes. Go to **QuietPulse -> Import & Tools** and click **Run WP Statistics Import** (or run `wp qp import-wp-statistics`). The import is idempotent and preserves the original tables untouched.
+Yes. Go to **QuietPulse -> Import & Tools** and click **Run WP Statistics Import** (or run `wp quietpulse import-wp-statistics`). The import is idempotent and preserves the original tables untouched.
 
 == Privacy Policy Note ==
 
@@ -68,8 +68,8 @@ QuietPulse Analytics does not send any visitor data to external services. All tr
 
 If an administrator explicitly clicks **Save & Download / Update GeoIP** under **QuietPulse -> Import & Tools**, your server downloads a local `.mmdb` IP geolocation database from the provider you choose:
 
-* **DB-IP City Lite (default, CC BY 4.0):** Downloaded from `https://download.db-ip.com/free/dbip-city-lite-YYYY-MM.mmdb.gz`. No account or API key required. See https://db-ip.com/terms/ and https://db-ip.com/privacy/.
-* **MaxMind GeoLite2-City (optional):** Downloaded from `https://download.maxmind.com/app/geoip_download` using your own MaxMind license key. See https://www.maxmind.com/en/geolite2/eula and https://www.maxmind.com/en/privacy-policy.
+* **DB-IP City Lite (default, CC BY 4.0):** Downloaded from `https://download.db-ip.com/free/dbip-city-lite-YYYY-MM.mmdb.gz`. No account or API key required. See https://db-ip.com/tos.php and https://db-ip.com/privacy.php.
+* **MaxMind GeoLite2-City (optional):** Downloaded from `https://download.maxmind.com/app/geoip_download` using your own MaxMind license key. See https://www.maxmind.com/en/geolite/eula and https://www.maxmind.com/en/privacy-policy.
 
 No visitor IPs or pageview data are transmitted to either provider.
 
@@ -80,6 +80,12 @@ No visitor IPs or pageview data are transmitted to either provider.
 **Trademarks & Independence:** All third-party product names and trademarks mentioned for compatibility or migration purposes (such as Contact Form 7, WPForms, Fluent Forms, Gravity Forms, Ninja Forms, Divi, WP Statistics, DB-IP, and MaxMind GeoLite2) are the property of their respective owners. QuietPulse Analytics is an independent plugin and is not affiliated with, sponsored by, or endorsed by any of those parties.
 
 == Changelog ==
+
+= 1.1.1 =
+* Enqueued WordPress Admin Bar CSS through `wp_register_style()`, `wp_enqueue_style()`, and `wp_add_inline_style()` instead of printing an inline `<style>` tag.
+* Standardized all plugin prefixes (`>= 4` characters) across JS globals (`quietpulseAdmin`, `quietpulseCfg`), nonces, admin bar node IDs, post list column keys, admin form/query keys, REST API namespace (`quietpulse/v1`), WP-CLI command (`wp quietpulse`), and database tables (`quietpulse_*` with automatic lossless table rename migration on upgrade).
+* Optimized the post list `Real / All Views` column to batch-query only the post IDs rendered on the current admin screen with a dedicated `object_id` index, scoped top-source lookups in the Pages report to the displayed rows, and added chunked keyset-paginated streaming for CSV/JSON visitor exports.
+* Updated DB-IP and MaxMind Terms/Privacy links in `readme.txt` to verified active HTTP 200 URLs.
 
 = 1.1.0 =
 * Added interactive Robinson-projected SVG world map (Deep Ocean Blue palette) with zoom/pan (`+`, `−`, `Reset`, drag-to-pan, mouse-wheel zoom), region focus presets (`World`, `Europe`, `N. America`, `S. America`, `Asia`), microstate markers, linked Top Countries hover highlight, and click-to-filter visitors by country.

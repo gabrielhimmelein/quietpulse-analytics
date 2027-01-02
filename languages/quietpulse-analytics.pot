@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: QuietPulse Analytics 1.1.0\n"
+"Project-Id-Version: QuietPulse Analytics 1.1.1\n"
 "Report-Msgid-Bugs-To: https://github.com/gabrielhimmelein/quietpulse-analytics/issues\n"
 "POT-Creation-Date: 2026-12-28 03:20+0000\n"
 "MIME-Version: 1.0\n"

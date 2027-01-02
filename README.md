@@ -62,11 +62,11 @@ All existing settings and analytics data are preserved.
 ## WP-CLI Commands
 
 ```bash
-wp qp status
-wp qp import-wp-statistics [--dry-run]
-wp qp recategorize
-wp qp prune
-wp qp benchmark
+wp quietpulse status
+wp quietpulse import-wp-statistics [--dry-run]
+wp quietpulse recategorize
+wp quietpulse prune
+wp quietpulse benchmark
 ```
 
 ## Legal & Trademark Notice

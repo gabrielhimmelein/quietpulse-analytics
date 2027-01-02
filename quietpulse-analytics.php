@@ -3,7 +3,7 @@
  * Plugin Name:       QuietPulse Analytics
  * Plugin URI:        https://github.com/gabrielhimmelein/quietpulse-analytics
  * Description:       GDPR-ready, cookieless WordPress analytics out of the box – no extra settings needed. Real-visitor filtering, journeys, world map, link-tag categories, and local GeoIP.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Gabriel Himmelein
@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QUIETPULSE_VERSION', '1.1.0' );
-define( 'QUIETPULSE_DB_VERSION', '1.0.0' );
+define( 'QUIETPULSE_VERSION', '1.1.1' );
+define( 'QUIETPULSE_DB_VERSION', '1.1.0' );
 define( 'QUIETPULSE_PLUGIN_FILE', __FILE__ );
 define( 'QUIETPULSE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QUIETPULSE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -61,6 +61,11 @@ function quietpulse_bootstrap(): void {
 	require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-settings.php';
 	require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-tracker.php';
 
+	if ( QUIETPULSE_DB_VERSION !== get_option( QUIETPULSE_DB_VERSION_KEY, '' ) ) {
+		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-schema.php';
+		\QuietPulse\Schema::install();
+	}
+
 	\QuietPulse\Tracker::init();
 
 	// Cron hook listener is tiny; register only when running cron.
@@ -87,7 +92,7 @@ function quietpulse_bootstrap(): void {
 	// WP-CLI commands only under CLI.
 	if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		require_once QUIETPULSE_PLUGIN_DIR . 'includes/class-cli.php';
-		\WP_CLI::add_command( 'qp', '\\QuietPulse\\CLI' );
+		\WP_CLI::add_command( 'quietpulse', '\\QuietPulse\\CLI' );
 	}
 }
 add_action( 'plugins_loaded', 'quietpulse_bootstrap' );

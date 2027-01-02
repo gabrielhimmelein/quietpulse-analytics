@@ -55,7 +55,7 @@ class Cron {
 
 	/**
 	 * Delete granular visitors, views, and events older than configured retention_days.
-	 * Daily rollups in qp_daily_stats are retained permanently as lightweight aggregates.
+	 * Daily rollups in quietpulse_daily_stats are retained permanently as lightweight aggregates.
 	 *
 	 * @return array{cutoff:string,visitors:int,views:int,events:int}
 	 */

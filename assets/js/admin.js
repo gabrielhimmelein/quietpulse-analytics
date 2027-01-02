@@ -33,9 +33,9 @@
     if (!slot || slot.dataset.loaded === '1') return;
 
     var vid = row.getAttribute('data-visitor-id');
-    if (!vid || typeof qpAdmin === 'undefined' || !qpAdmin.ajaxUrl) return;
+    if (!vid || typeof quietpulseAdmin === 'undefined' || !quietpulseAdmin.ajaxUrl) return;
 
-    var url = qpAdmin.ajaxUrl + '?action=quietpulse_visitor_journey&nonce=' + encodeURIComponent(qpAdmin.nonce) + '&visitor_id=' + encodeURIComponent(vid);
+    var url = quietpulseAdmin.ajaxUrl + '?action=quietpulse_visitor_journey&nonce=' + encodeURIComponent(quietpulseAdmin.nonce) + '&visitor_id=' + encodeURIComponent(vid);
     fetch(url, { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (res) {

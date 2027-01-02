@@ -25,11 +25,11 @@ if ( ! $quietpulse_delete ) {
 global $wpdb;
 
 $quietpulse_tables = array(
-	$wpdb->prefix . 'qp_views',
-	$wpdb->prefix . 'qp_events',
-	$wpdb->prefix . 'qp_visitors',
-	$wpdb->prefix . 'qp_categories',
-	$wpdb->prefix . 'qp_daily_stats',
+	$wpdb->prefix . 'quietpulse_views',
+	$wpdb->prefix . 'quietpulse_events',
+	$wpdb->prefix . 'quietpulse_visitors',
+	$wpdb->prefix . 'quietpulse_categories',
+	$wpdb->prefix . 'quietpulse_daily_stats',
 );
 
 foreach ( $quietpulse_tables as $quietpulse_table ) {

@@ -3,7 +3,7 @@
  * Zero cookies, zero localStorage, < 3.5 KB minified.
  */
 (function () {
-  var cfg = window.qpCfg;
+  var cfg = window.quietpulseCfg;
   if (!cfg || !cfg.u) return;
   if (cfg.dnt && (navigator.doNotTrack === '1' || window.doNotTrack === '1')) return;
 

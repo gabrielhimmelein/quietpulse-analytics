@@ -21,7 +21,27 @@ class Schema {
 	 */
 	public static function table( string $short ): string {
 		global $wpdb;
-		return $wpdb->prefix . 'qp_' . $short;
+		return $wpdb->prefix . 'quietpulse_' . $short;
+	}
+
+	/**
+	 * Atomically rename legacy qp_* tables to quietpulse_* when upgrading.
+	 */
+	private static function maybe_migrate_table_prefix(): void {
+		global $wpdb;
+		$shorts = array( 'categories', 'visitors', 'views', 'events', 'daily_stats' );
+		foreach ( $shorts as $short ) {
+			$old_table = $wpdb->prefix . 'qp_' . $short;
+			$new_table = self::table( $short );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$old_exists = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_table ) ) === $old_table );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$new_exists = ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new_table ) ) === $new_table );
+			if ( $old_exists && ! $new_exists ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$wpdb->query( "RENAME TABLE `{$old_table}` TO `{$new_table}`" );
+			}
+		}
 	}
 
 	/**
@@ -30,6 +50,8 @@ class Schema {
 	public static function install(): void {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		self::maybe_migrate_table_prefix();
 
 		$charset = $wpdb->get_charset_collate();
 
@@ -104,7 +126,8 @@ class Schema {
 			PRIMARY KEY  (id),
 			KEY visitor_time (visitor_id,viewed_at),
 			KEY date_path (visit_date,path(100)),
-			KEY obj_date (object_type,object_id,visit_date)
+			KEY obj_date (object_type,object_id,visit_date),
+			KEY object_id (object_id)
 		) {$charset};";
 
 		$sql_events = "CREATE TABLE {$t_events} (

@@ -567,7 +567,7 @@ class Classifier {
 	}
 
 	/**
-	 * Rebuild qp_daily_stats for every date that has granular visitor records
+	 * Rebuild quietpulse_daily_stats for every date that has granular visitor records
 	 * (leaving older legacy summary-only rows intact).
 	 */
 	public static function rebuild_daily_stats_from_visitors(): void {
@@ -622,7 +622,7 @@ class Classifier {
 	}
 
 	/**
-	 * Rebuild qp_daily_stats for a single date (fast path after synthetic test cleanup or updates).
+	 * Rebuild quietpulse_daily_stats for a single date (fast path after synthetic test cleanup or updates).
 	 */
 	public static function rebuild_single_day( string $date ): void {
 		global $wpdb;

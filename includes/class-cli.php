@@ -18,7 +18,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp qp status
+	 *     wp quietpulse status
 	 */
 	public function status(): void {
 		global $wpdb;
@@ -51,7 +51,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp qp import-wp-statistics
+	 *     wp quietpulse import-wp-statistics
 	 *
 	 * @subcommand import-wp-statistics
 	 */
@@ -103,7 +103,7 @@ class CLI {
 
 		$included    = array_filter( get_included_files(), static fn( string $f ): bool => str_contains( $f, 'quietpulse-analytics' ) );
 		$opt_bytes   = (int) $wpdb->get_var( "SELECT COALESCE(SUM(LENGTH(option_value)), 0) FROM {$wpdb->options} WHERE option_name LIKE 'quietpulse_%'" ); // phpcs:ignore
-		$table_like  = $wpdb->prefix . 'qp_%';
+		$table_like  = $wpdb->prefix . 'quietpulse_%';
 		$tables      = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $table_like ) ); // phpcs:ignore
 		$db_bytes    = 0;
 		$table_count = 0;

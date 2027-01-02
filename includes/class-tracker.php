@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend tracker injector and cache-safe REST endpoints (qp/v1).
+ * Frontend tracker injector and cache-safe REST endpoints (quietpulse/v1).
  * Zero cookies, daily rotating salt, stateless HMAC signatures.
  *
  * @package QuietPulseAnalytics
@@ -50,7 +50,7 @@ class Tracker {
 	 * @return array<string,mixed>
 	 */
 	public static function filter_inline_script_attributes( array $attrs, string $data ): array {
-		if ( str_contains( $data, 'window.qpCfg=' ) || ( isset( $attrs['id'] ) && str_starts_with( (string) $attrs['id'], 'quietpulse-tracker-js' ) ) ) {
+		if ( str_contains( $data, 'window.quietpulseCfg=' ) || ( isset( $attrs['id'] ) && str_starts_with( (string) $attrs['id'], 'quietpulse-tracker-js' ) ) ) {
 			$attrs['data-no-optimize'] = '1';
 			$attrs['data-cfasync']     = 'false';
 		}
@@ -62,7 +62,7 @@ class Tracker {
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			'qp/v1',
+			'quietpulse/v1',
 			'/hit',
 			array(
 				'methods'             => 'POST',
@@ -72,7 +72,7 @@ class Tracker {
 		);
 
 		register_rest_route(
-			'qp/v1',
+			'quietpulse/v1',
 			'/ping',
 			array(
 				'methods'             => 'POST',
@@ -82,7 +82,7 @@ class Tracker {
 		);
 
 		register_rest_route(
-			'qp/v1',
+			'quietpulse/v1',
 			'/event',
 			array(
 				'methods'             => 'POST',
@@ -152,7 +152,7 @@ class Tracker {
 
 		$sig = self::make_page_sig( $object_id, $object_type );
 		$cfg = array(
-			'u'   => esc_url_raw( rest_url( 'qp/v1/' ) ),
+			'u'   => esc_url_raw( rest_url( 'quietpulse/v1/' ) ),
 			'i'   => $object_id,
 			't'   => $object_type,
 			's'   => $sig,
@@ -176,7 +176,7 @@ class Tracker {
 		);
 		wp_add_inline_script(
 			'quietpulse-tracker',
-			'window.qpCfg=' . wp_json_encode( $cfg ) . ';',
+			'window.quietpulseCfg=' . wp_json_encode( $cfg ) . ';',
 			'before'
 		);
 	}
@@ -349,7 +349,7 @@ class Tracker {
 	}
 
 	/**
-	 * Handle initial pageview hit (POST /wp-json/qp/v1/hit).
+	 * Handle initial pageview hit (POST /wp-json/quietpulse/v1/hit).
 	 */
 	public static function handle_hit( \WP_REST_Request $request ): \WP_REST_Response {
 		self::load_helpers();

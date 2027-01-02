@@ -14,6 +14,8 @@ rsync -a \
   --exclude='README.md' \
   --exclude='CHANGELOG.md' \
   --exclude='SECURITY.md' \
+  --exclude='DESIGN.md' \
+  --exclude='AGENTS.md' \
   --exclude='wordpress-org-assets/' \
   --exclude='scripts/' \
   --exclude='dist/' \
